@@ -38,3 +38,8 @@ One entry per decision: date, what we decided, what we rejected, and why.
 The initial repository scaffolding (9 commits, through to the GenAI use log entry) was committed
 directly to `main` before Pull Request protection was enforceable. All subsequent changes go via
 branch and PR.
+
+## API contract 2026-12-11
+**Chosen:** `GET /health` (Route 53) and `GET /info` (dashboard) as separate endpoints,
+frozen in `docs/api-contract.md` v1.0.
+**Rejected:** single combined endpoint (couples a machine check with a human display).
