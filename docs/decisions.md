@@ -35,6 +35,10 @@ One entry per decision: date, what we decided, what we rejected, and why.
 **Reasons:** individual contribution has to be visible in the history, because each member defends their own part in the demo video.
 
 ## Bootstrap commit, 2026-10-28
-The initial repository scaffolding (9 commits, through to the GenAI use log entry) was committed
-directly to `main` before Pull Request protection was enforceable. All subsequent changes go via
-branch and PR.
+The initial repository scaffolding (9 commits, through to the GenAI use log entry) was committed directly to `main` before Pull Request protection was enforceable. All subsequent changes go via branch and PR.
+
+## AWS account and cost controls 2026-12-11
+**Chosen:** New AWS Free Tier account with a project; team access via AWS Settings Team (Builder ID invitations). Cost control via AWS Budgets alerts, teardown between test windows, and CloudTrail monitoring.
+**Rejected:** IAM users for human access (AWS directs humans to the team page; IAM users are for programmatic access only).
+**Reasons:** Free plan provides up to $200 in credits over 6 months and closes automatically, so there is no surprise-billing risk. Team members get admin access to project resources.
+**Limitations recorded:** Project spend limit and billing alarms are unavailable on the Free plan before initial spend - Budgets alerts used instead. Default region cannot be set in this account type; eu-west-2 will be pinned in Terraform. Free plan access is limited to select services, so service availability on the free plan will be verified in Week 2 before Terraform is written.
