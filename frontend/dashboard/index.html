@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Cloud Status Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <h1>Multi-Cloud Status Dashboard</h1>
+
+  <p>Active provider:</p>
+  <div id="provider">checking…</div>
+
+  <table>
+    <tr><th>Region</th><td id="region">–</td></tr>
+    <tr><th>Database</th><td id="db">–</td></tr>
+    <tr><th>Version</th><td id="version">–</td></tr>
+    <tr><th>Response time</th><td id="latency">–</td></tr>
+    <tr><th>Last checked</th><td id="time">–</td></tr>
+  </table>
+</body>
+</html>
