@@ -1,0 +1,22 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 40px;
+}
+
+#provider {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 24px;
+}
+
+th {
+  text-align: left;
+  padding-right: 24px;
+  font-weight: normal;
+  color: #555;
+}
+
+/* One colour per state. Class names match the provider values in docs/api-contract.md */
+.aws  { color: #e47911; }
+.gcp  { color: #1a73e8; }
+.down { color: #c5221f; }
