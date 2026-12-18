@@ -10,7 +10,7 @@
 
 - [ ] Branch named `feat/`, `fix/`, `docs/` or `chore/`.
 - [ ] Commits follow Conventional Commits, with British spelling.
-- [ ] `main` still works — nothing half-finished is merged.
+- [ ] `main` still works - nothing half-finished is merged.
 - [ ] Added a `docs/decisions.md` entry if this made a design choice.
 - [ ] Added a `docs/genai-use-log.md` row if AI helped produce this.
 - [ ] No secrets, `.env`, `.tfstate` or `.tfvars` files in the diff.
