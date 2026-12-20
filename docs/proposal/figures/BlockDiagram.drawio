@@ -31,7 +31,7 @@
         <mxCell id="badge2" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#333333;strokeColor=none;fontColor=#FFFFFF;fontSize=13;fontStyle=1;" value="2" vertex="1">
           <mxGeometry height="26" width="26" x="52" y="291" as="geometry" />
         </mxCell>
-        <mxCell id="title_aws" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;" value="Resource Tier — AWS" vertex="1">
+        <mxCell id="title_aws" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;" value="Resource Tier - AWS" vertex="1">
           <mxGeometry height="26" width="400" x="88" y="291" as="geometry" />
         </mxCell>
         <mxCell id="panel_gcp" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F0FE;strokeColor=#4285F4;strokeWidth=2;" value="" vertex="1">
@@ -40,7 +40,7 @@
         <mxCell id="badge3" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#333333;strokeColor=none;fontColor=#FFFFFF;fontSize=13;fontStyle=1;" value="3" vertex="1">
           <mxGeometry height="26" width="26" x="632" y="291" as="geometry" />
         </mxCell>
-        <mxCell id="title_gcp" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;" value="Resource Tier — Google Cloud" vertex="1">
+        <mxCell id="title_gcp" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;" value="Resource Tier - Google Cloud" vertex="1">
           <mxGeometry height="26" width="400" x="668" y="291" as="geometry" />
         </mxCell>
         <mxCell id="kEmGd4T-mihbBTqJbbOJ-4" edge="1" parent="1" source="panel_data" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="panel_gcp" value="">
@@ -66,7 +66,7 @@
         <mxCell id="badge5" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#333333;strokeColor=none;fontColor=#FFFFFF;fontSize=13;fontStyle=1;" value="5" vertex="1">
           <mxGeometry height="26" width="26" x="52" y="721" as="geometry" />
         </mxCell>
-        <mxCell id="title_ops" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#000000;" value="Orchestration Tier — Deployment and Observability" vertex="1">
+        <mxCell id="title_ops" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#000000;" value="Orchestration Tier - Deployment and Observability" vertex="1">
           <mxGeometry height="26" width="500" x="88" y="721" as="geometry" />
         </mxCell>
         <mxCell id="users" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;fontSize=11;arcSize=8;align=left;" value="&amp;nbsp; &amp;nbsp; &amp;nbsp;Users&lt;br&gt;&amp;nbsp; &amp;nbsp; &amp;nbsp;(Web Browser)" vertex="1">
