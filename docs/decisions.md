@@ -43,3 +43,9 @@ branch and PR.
 **Chosen:** `GET /health` (Route 53) and `GET /info` (dashboard) as separate endpoints,
 frozen in `docs/api-contract.md` v1.0.
 **Rejected:** single combined endpoint (couples a machine check with a human display).
+
+## AWS Free plan service availability 2026-12-19
+**Chosen:** Convert from Free plan to Paid plan.
+**Findings:** ECS/Fargate, ECR, CloudWatch, RDS, S3 and DynamoDB are available on the Free plan. Route 53 is blocked with "Free Tier accounts are not supported for this service", confirmed in the console.
+**Reasons:** Route 53 weighted routing and health checks are the failover mechanism at the centre of the proposed architecture. Paid plan customers remain eligible for up to USD 200 in credits, and cost protection is provided by budget alerts, teardown between test windows and CloudTrail monitoring.
+**Cost estimate:** approximately USD 25–28/month running 24/7 (Fargate ~$9, RDS ~$15, Route 53 ~$1.50, remainder ~$0).
