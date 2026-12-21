@@ -1,0 +1,7 @@
+# Copy this file to backend.tfvars (gitignored) and fill in the real values.
+# Never commit backend.tfvars.
+bucket = "in3046-tfstate-<ACCOUNT_ID>"
+region = "eu-north-1"
+key    = "aws/terraform.tfstate"
+encrypt = true
+use_lockfile = true

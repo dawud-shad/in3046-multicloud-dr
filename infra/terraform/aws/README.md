@@ -8,56 +8,62 @@ Run `terraform` from this directory, never from `infra/terraform/`.
 | File | Purpose |
 | --- | --- |
 | `provider.tf` | AWS provider pinned to `eu-west-2`, with default tags |
-| `variables.tf` | Region, ECR repository name and behaviour toggles |
+| `variables.tf` | Project name, region and environment |
 | `main.tf` | The ECR repository (the only resource, for now) |
-| `outputs.tf` | Repository URL, ARN and name |
+| `outputs.tf` | Repository URL and ARN |
 | `backend.tf` | Partial S3 backend for remote state - settings come from `backend.tfvars` |
-| `backend.tfvars.example` | Commit this; copy it to gitignored `backend.tfvars` and fill in |
+| `backend.tfvars.example` | Committed template; copy it to gitignored `backend.tfvars` and fill in |
+| `bootstrap/main.tf` | One-time state bucket setup. Provider, resources and outputs all live here - there is no separate `provider.tf` in this folder |
 
 Planned later (shared modules in `infra/terraform/modules/`): VPC, compute,
 database and the health check that triggers failover.
 
 ## One-time setup: remote state
 
-The state bucket and lock table are created by the `bootstrap/` module.
-Do this once, before first use:
+State is stored in S3 with native S3 locking (`use_lockfile`). There is no
+DynamoDB lock table.
+
+The state bucket was created manually in the AWS console and then imported,
+because the `terraform-local` IAM user is denied `s3:CreateBucket` by the
+project's service control policy. To recreate from scratch:
 
 ```sh
 cd bootstrap
 terraform init
-terraform apply -var="state_bucket_name=<unique-name>"   # e.g. in3046-tfstate-<account-id>
+terraform apply -var="account_id=<ACCOUNT_ID>"
 terraform output
 ```
-
-Copy `bucket` and `dynamodb_table` from the outputs into `backend.tfvars`:
+If apply is denied for the IAM user, create the bucket in the console
+instead - region eu-north-1, BucketOwnerEnforced, all public access blocked,
+versioning enabled, SSE-S3 encryption - then import it:
 
 ```sh
-cd ..
-cp backend.tfvars.example backend.tfvars   # fill in bucket and dynamodb_table
-terraform init -backend-config=backend.tfvars
+terraform import -var="account_id=<ACCOUNT_ID>" aws_s3_bucket.tfstate in3046-tfstate-<ACCOUNT_ID>
+terraform import -var="account_id=<ACCOUNT_ID>" aws_s3_bucket_versioning.tfstate in3046-tfstate-<ACCOUNT_ID>
+terraform import -var="account_id=<ACCOUNT_ID>" aws_s3_bucket_public_access_block.tfstate in3046-tfstate-<ACCOUNT_ID>
+terraform plan   # expect: No changes
 ```
 
+Copy state_bucket from the outputs into backend.tfvars:
+```sh
+cd ..
+cp backend.tfvars.example backend.tfvars   # fill in bucket; region is eu-north-1
+terraform init -reconfigure -backend-config=backend.tfvars
+```
 Bootstrap state stays local (gitignored). It exists only to create the
 remote state the root module uses.
 
 ## Everyday use
-
 ```sh
 terraform init -backend-config=backend.tfvars
 terraform plan
 terraform apply
 ```
-
-Useful overrides: `-var="ecr_repository_name=..."`, `-var="force_delete=true"`
-for a teardown window. `force_delete` defaults to `false` so images are not
-deleted by accident.
+Do not apply the ECR repository until the backend image exists to push into it.
 
 ## Notes
-
-- Region is pinned to `eu-west-2` because the free-plan account cannot set a
-  default region (see `docs/decisions.md`).
-- No credentials, account IDs or `.tfvars` files are committed. Cloud access
-  comes from GitHub Actions secrets / your local AWS profile.
-- `.terraform.lock.hcl` is tracked so everyone resolves the same provider
-  versions.
-
+- Workload resources are pinned to eu-west-2 in provider.tf. The state bucket is in eu-north-1 because the simplified console offers no region
+- selector; the backend region is set in backend.tfvars, independently of the provider region.
+- No credentials, account IDs or .tfvars files are committed. Cloud access comes from GitHub Actions secrets / your local AWS profile.
+- .terraform.lock.hcl is tracked so everyone resolves the same provider versions. Each root module (aws/ and aws/bootstrap/) has its own.
+- .terraform/ directories are local caches and are never committed.
