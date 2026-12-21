@@ -11,8 +11,8 @@ Run `terraform` from this directory, never from `infra/terraform/`.
 | `variables.tf` | Project name, region and environment |
 | `main.tf` | The ECR repository (the only resource, for now) |
 | `outputs.tf` | Repository URL and ARN |
-| `backend.tf` | Partial S3 backend for remote state - settings come from `backend.tfvars` |
-| `backend.tfvars.example` | Committed template; copy it to gitignored `backend.tfvars` and fill in |
+| `backend.tf` | Partial S3 backend for remote state - settings come from `backend.config` |
+| `backend.config.example` | Committed template; copy it to gitignored `backend.config` and fill in |
 | `bootstrap/main.tf` | One-time state bucket setup. Provider, resources and outputs all live here - there is no separate `provider.tf` in this folder |
 
 Planned later (shared modules in `infra/terraform/modules/`): VPC, compute,
@@ -44,18 +44,18 @@ terraform import -var="account_id=<ACCOUNT_ID>" aws_s3_bucket_public_access_bloc
 terraform plan   # expect: No changes
 ```
 
-Copy state_bucket from the outputs into backend.tfvars:
+Copy state_bucket from the outputs into backend.config:
 ```sh
 cd ..
-cp backend.tfvars.example backend.tfvars   # fill in bucket; region is eu-north-1
-terraform init -reconfigure -backend-config=backend.tfvars
+cp backend.config.example backend.config   # fill in bucket; region is eu-north-1
+terraform init -reconfigure -backend-config=backend.config
 ```
 Bootstrap state stays local (gitignored). It exists only to create the
 remote state the root module uses.
 
 ## Everyday use
 ```sh
-terraform init -backend-config=backend.tfvars
+terraform init -backend-config=backend.config
 terraform plan
 terraform apply
 ```
@@ -63,7 +63,7 @@ Do not apply the ECR repository until the backend image exists to push into it.
 
 ## Notes
 - Workload resources are pinned to eu-west-2 in provider.tf. The state bucket is in eu-north-1 because the simplified console offers no region
-- selector; the backend region is set in backend.tfvars, independently of the provider region.
+- selector; the backend region is set in backend.config, independently of the provider region.
 - No credentials, account IDs or .tfvars files are committed. Cloud access comes from GitHub Actions secrets / your local AWS profile.
 - .terraform.lock.hcl is tracked so everyone resolves the same provider versions. Each root module (aws/ and aws/bootstrap/) has its own.
 - .terraform/ directories are local caches and are never committed.

@@ -1,4 +1,4 @@
-# Remote state. The bucket and table are created once by the bootstrap
+# Remote state. The bucket is created once by the bootstrap
 # config in ./bootstrap — see README.md.
 terraform {
   backend "s3" {

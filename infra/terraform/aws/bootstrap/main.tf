@@ -1,4 +1,4 @@
-# One-time bootstrap: creates the S3 bucket and DynamoDB table that hold
+# One-time bootstrap: creates the S3 bucket that holds
 # Terraform state for the main AWS root module.
 # Applied manually once. Not used by CI.
 

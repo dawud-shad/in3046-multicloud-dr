@@ -1,5 +1,5 @@
-# Copy this file to backend.tfvars (gitignored) and fill in the real values.
-# Never commit backend.tfvars.
+# Copy this file to backend.config (gitignored) and fill in the real values.
+# Never commit backend.config.
 bucket = "in3046-tfstate-<ACCOUNT_ID>"
 region = "eu-north-1"
 key    = "aws/terraform.tfstate"
