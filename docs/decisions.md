@@ -54,6 +54,12 @@ frozen in `docs/api-contract.md` v1.0.
 **Reasons:** The trial provides real billing credits covering Cloud Run and Cloud SQL; the 90-day window comfortably covers the 10 January deadline. Credits cannot be merged across Google accounts.
 **Cost controls:** GCP budget with 50%/90%/100% alerts; teardown between test windows; smallest viable instance sizes.
 
+## API contract v1.1 2026-12-21
+**Chosen:** Added REGION environment variable to the contract. Terraform injects
+it per deployment; the backend reads it at startup and reports it in /info.
+**Rejected:** Querying cloud metadata services per provider, and hardcoding.
+**Reasons:** One code path for both clouds; visible in Terraform config; testable.
+
 
 ## API contract v1.2 2026-12-22
 **Chosen:** Added POST /orders and GET /orders with a single orders table.
