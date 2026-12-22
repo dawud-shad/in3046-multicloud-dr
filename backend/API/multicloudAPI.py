@@ -19,7 +19,7 @@ class Settings(BaseSettings):
 settings = Settings()
 
 # Database object
-database = Database.Database(settings.provider, settings.database_url, settings.app_version, settings.provider)
+database = Database.Database(settings.provider, settings.database_url, settings.app_version, settings.region)
 
 # Endpoint: GET("/health") - returns the health stats of the database 
 #                            as defined in the api-contract.md.

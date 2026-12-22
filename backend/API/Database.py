@@ -25,7 +25,7 @@ class Database:
 
         # absence of URL
         if Database.database_url != None:
-            self.constructor(_provider, _database_url, _appVersion, _region)
+            self.singletonConstructor(_provider, _database_url, _appVersion, _region)
         else:
             pass
         
