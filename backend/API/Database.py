@@ -1,53 +1,130 @@
 import datetime
+import psycopg 
+
+# Database class which will hold properties of the database and connect to it using 
+# psycopg database adapter. 
+# Class will only have one instance (Singleton)
 
 class Database:
 
+    # Database attributes required and provided by the class
     provider:str = ""
     status:str= ""
-    db:bool= ""
-    #timestamp:str
+    db:bool= False
     region:str= ""
     version:str= ""
-    uptime:float= ""
+    uptime:float= 0.0
     database_url:str= ""
 
-    def __init__(self, _provider:str, _database_url:str):
+    # Constructor - creates an instance of the class if not yet created
+    # @_provider : String - the name of the provider
+    # @_database_url : String - the URL of the database to connect to
+    # @_appVersion : String - the version of the app
+    # @_region : String - the region that the server is located
+    def __init__(self, _provider:str, _database_url:str, _appVersion:str, _region:str):
 
+        # absence of URL
         if Database.database_url != None:
-            self.constructor(_provider, _database_url)
+            self.constructor(_provider, _database_url, _appVersion, _region)
         else:
             pass
         
 
-    #Singleton
-    def constructor(self, _provider:str, _database_url:str):
+    # Purpose - updated the default values of the attributes with passed parameters
+    # Parameters - same as the constructor
+    def singletonConstructor(self, _provider:str, _database_url:str, _appVersion:str, _region:str):
         Database.provider = _provider
         Database.database_url = _database_url
+        Database.region = _region
+        Database.version = _appVersion
+        
 
-
+    # Purpose - return a prepared dictionary object to be returned in the response for
+    #           GET("/health"). Provides the fields as required in the api-contract.md
+    # return - the health data of the database as a dict
     def getHealth(self):
 
-        healthData = {"status": "ok", 
+        healthData = {"status": Database.status, 
                   "provider": Database.provider, 
-                  "db": "connected", 
-                  "timestamp": "2026-00-0000:00:00Z"}
+                  "db": "Connected" if Database.db else "Disconnected", 
+                  "timestamp": str(datetime.datetime.now())}
 
         return healthData
 
-    def checkConnection(self):
-        pass
-
-
+    # Purpose - return a prepared dictionary object to be returned in the response for
+    #           GET("/info"). Provides the fields as required in the api-contract.md.
+    #           Retrieves the uptime of the database.
+    # return - the info data of the database as a dict
     def getInfo(self):
 
-        infoData = {"status": "ok", 
+        self.getUptime()
+        
+        infoData = {"status": Database.status, 
                       "provider": Database.provider, 
-                      "region": "eu-west-2", 
-                      "db": "connected", 
+                      "region": Database.region, 
+                      "db": "Connected" if Database.db else "Disconnected", 
                       "version": Database.version, 
-                      "uptime_seconds": 3600, 
-                      "timestamp": "2026-00-0000:00:00Z"}
+                      "uptime_seconds": Database.uptime, 
+                      "timestamp": str(datetime.datetime.now())}
 
         return infoData
+    
+    # Purpose - connect to the database and execute the parameterised queries passed as parameters.
+    # @sqlQuery : String - the SQL query to be executed
+    # @**parameters (optional) : dict - parameters to be passed to the query to replace placeholders
+    # return - the query results or None if problems encounered           
+    def executeQuery(self, sqlQuery, **parameters):
+        try:
+            with psycopg.connect(Database.database_url) as connection:
+                with connection.cursor() as cursor:
+                    if parameters != None:
+                        cursor.execute(sqlQuery, parameters)
+                    else:
+                        cursor.execute(sqlQuery)
+                
+                    return cursor.fetchall()
+
+        #if error connecting to the database                
+        except psycopg.OperationalError:
+            print("Error : failed connection to the database")
+            #reset appropriate attributes to default values
+            Database.db = False
+            Database.status = "Degraded"
+            Database.uptime = 0.0
+            return None
+
+        except:
+            print("Error : problem with the SQL query passed")
+            return None
+        
+        
+    # Purpose - get the time since the database was started, prepares a SQL query and executes it using
+    #           executeQuery. Updates the uptime static attribute.
+    def getUptime(self):
+
+        sqlQuery = """
+                SELECT date_trunc(
+                'second',
+                current_timestamp - pg_postmaster_start_time()
+                ) as uptime;
+                """
+
+        retreivedUptime = self.executeQuery(sqlQuery)
+
+        if retreivedUptime != None:
+            Database.uptime = retreivedUptime[0][0]
+        
+ 
+    # Purpose - check if the database is connected and responsive. 
+    #           Updates the db and status static attributes
+    def checkConnection(self):
+        if (self.executeQuery("SELECT 1") != None):
+            Database.db = True
+            Database.status = "Ok" if Database.db else "Degraded"
+            
+
+
+
+
     
 
