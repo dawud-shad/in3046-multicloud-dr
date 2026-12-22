@@ -55,3 +55,8 @@ frozen in `docs/api-contract.md` v1.0.
 **Cost controls:** GCP budget with 50%/90%/100% alerts; teardown between test windows; smallest viable instance sizes.
 
 
+## API contract v1.2 2026-12-22
+**Chosen:** Added POST /orders and GET /orders with a single orders table.
+**Reasons:** Demonstrates cross-provider replication of application data,
+not just traffic failover. Keeps the front end extension inside the proposal's
+dashboard scope.

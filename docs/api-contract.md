@@ -1,4 +1,6 @@
-# API Contract - v1.0
+# API Contract - v1.2
+
+v1.2 (2026-12-22): added orders endpoints. No existing shapes changed.
 
 Frozen agreement between the FastAPI backend (Denzil), the Route 53 health checks (Dawud),
 and the status dashboard (Khalid). Changes require a PR reviewed by all three members.
@@ -53,6 +55,41 @@ Used by the status dashboard. Unauthenticated.
 
 Field rules: `provider` is `aws` or `gcp` only. No credentials, connection strings,
 internal hosts or stack traces in any response.
+
+## POST /orders
+Creates an order. Used by the demo order form.
+
+Request:
+{
+  "item": "widget",
+  "quantity": 3
+}
+
+201 Created:
+{
+  "id": 42,
+  "item": "widget",
+  "quantity": 3,
+  "provider": "aws",
+  "created_at": "2026-12-22T14:00:00Z"
+}
+
+Validation: `item` is required, non-empty, max 100 characters.
+`quantity` is required, integer, > 0. Invalid input returns 422.
+The `provider` value comes from the PROVIDER environment variable -
+the client never supplies it.
+
+## GET /orders
+Returns all orders, newest first. Maximum 100 entries in v1.
+
+200 OK:
+[
+  {"id": 42, "item": "widget", "quantity": 3, "provider": "aws",
+   "created_at": "2026-12-22T14:00:00Z"}
+]
+
+The `provider` field is how the front end proves which cloud served each
+order, and how the replication demo works after failover.
 
 ## Errors
 Standard FastAPI shapes: `422` for validation errors, `404` for unknown routes,
