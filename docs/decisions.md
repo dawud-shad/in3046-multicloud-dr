@@ -66,3 +66,9 @@ frozen in `docs/api-contract.md` v1.0.
 it per deployment; the backend reads it at startup and reports it in /info.
 **Rejected:** Querying cloud metadata services per provider, and hardcoding.
 **Reasons:** One code path for both clouds; visible in Terraform config; testable.
+
+## API contract v1.2 2026-12-22
+**Chosen:** Added POST /orders and GET /orders with a single orders table.
+**Reasons:** Demonstrates cross-provider replication of application data,
+not just traffic failover. Keeps the front end extension inside the proposal's
+dashboard scope.
