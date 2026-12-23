@@ -1,7 +1,7 @@
 from enum import Enum
 from fastapi import FastAPI, Response, status
 from pydantic_settings import BaseSettings
-from Database import Database
+from API.Database import Database
 
 # FastAPI object
 app = FastAPI()
@@ -30,7 +30,7 @@ database = Database(settings.provider, settings.database_url, settings.app_versi
 # Endpoint: GET("/health") - returns the health stats of the database 
 #                            as defined in the api-contract.md.
 @app.get("/health", status_code=200)
-def healthEndpoint(response: Response):
+async def healthEndpoint(response: Response):
 
     if not(database.checkConnection()):
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
@@ -39,7 +39,7 @@ def healthEndpoint(response: Response):
 # Endpoint: GET("/info") - returns the info stats of the database 
 #                          as defined in the api-contract.md.
 @app.get("/info", status_code=200)
-def infoEndpoint(response: Response):
+async def infoEndpoint(response: Response):
 
     if not(database.checkConnection()):
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
