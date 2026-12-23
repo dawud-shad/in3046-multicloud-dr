@@ -9,11 +9,11 @@ class Database:
 
     # Database attributes required and provided by the class
     provider:str = ""
-    status:str= ""
+    status:str= "idle"
     db:bool= False
     region:str= ""
     version:str= ""
-    uptime:float= 0.0
+    uptime:int= 0
     database_url:str= ""
 
     # Constructor - creates an instance of the class if not yet created
@@ -47,7 +47,7 @@ class Database:
         healthData = {"status": Database.status, 
                   "provider": Database.provider, 
                   "db": "Connected" if Database.db else "Disconnected", 
-                  "timestamp": str(datetime.datetime.now())}
+                  "timestamp": str(datetime.datetime.now().date()) + " " + str(datetime.datetime.now().time())[:-3]}
 
         return healthData
 
@@ -58,14 +58,14 @@ class Database:
     def getInfo(self):
 
         self.getUptime()
-        
+
         infoData = {"status": Database.status, 
                       "provider": Database.provider, 
                       "region": Database.region, 
                       "db": "Connected" if Database.db else "Disconnected", 
                       "version": Database.version, 
                       "uptime_seconds": Database.uptime, 
-                      "timestamp": str(datetime.datetime.now())}
+                      "timestamp": str(datetime.datetime.now().date()) + " " + str(datetime.datetime.now().time())[:-3]}
 
         return infoData
     
@@ -77,24 +77,26 @@ class Database:
         try:
             with psycopg.connect(Database.database_url) as connection:
                 with connection.cursor() as cursor:
+
+                    Database.db = True
+                    Database.status = "Ok"
+
                     if parameters != None:
                         cursor.execute(sqlQuery, parameters)
                     else:
-                        cursor.execute(sqlQuery)
+                        cursor.execute(sqlQuery, {})
                 
                     return cursor.fetchall()
 
         #if error connecting to the database                
         except psycopg.OperationalError:
             print("Error : failed connection to the database")
-            #reset appropriate attributes to default values
             Database.db = False
             Database.status = "Degraded"
-            Database.uptime = 0.0
             return None
 
-        except:
-            print("Error : problem with the SQL query passed")
+        except psycopg.Error as e:
+            print(f"Error : {e.diag.message_primary}")
             return None
         
         
@@ -112,15 +114,18 @@ class Database:
         retreivedUptime = self.executeQuery(sqlQuery)
 
         if retreivedUptime != None:
-            Database.uptime = retreivedUptime[0][0]
+            Database.uptime = int(retreivedUptime[0][0].total_seconds())
+        else:
+            Database.uptime = 0
         
  
     # Purpose - check if the database is connected and responsive. 
     #           Updates the db and status static attributes
     def checkConnection(self):
-        if (self.executeQuery("SELECT 1") != None):
-            Database.db = True
-            Database.status = "Ok" if Database.db else "Degraded"
+        return self.executeQuery("SELECT 1") == [(1,)]
+            
+
+
             
 
 
