@@ -15,11 +15,16 @@ const ORDERS_POLL_MS = 3000;
 
 const MOCK = params.has("mock");
 
-// Mock-mode state: fake orders kept in memory, served by whichever
-// provider the mock /info last reported.
-let mockProvider = "aws";
+// Mock-mode state: fake orders kept in memory, all served by MOCK_PROVIDER.
+
 const mockOrders = [];
 let mockNextId = 1;
+
+// Mock mode: pick one provider per page load, or force one with ?mock=aws / ?mock=gcp
+const MOCK_CHOICE = params.get("mock");
+const MOCK_PROVIDER = (MOCK_CHOICE === "aws" || MOCK_CHOICE === "gcp")
+  ? MOCK_CHOICE
+  : (Math.random() < 0.5 ? "aws" : "gcp");
 
 // ---- Helpers ----
 function show(id, text) {
@@ -33,11 +38,10 @@ function timeNow() {
 // ---- Status (GET /info) ----
 async function getInfo() {
   if (MOCK) {
-    mockProvider = Math.random() < 0.5 ? "aws" : "gcp";
     return {
       status: "ok",
-      provider: mockProvider,
-      region: mockProvider === "aws" ? "eu-west-2" : "europe-west2",
+      provider: MOCK_PROVIDER,
+      region: MOCK_PROVIDER === "aws" ? "eu-west-2" : "europe-west2",
       db: "connected",
       version: "mock",
       uptime_seconds: 0,
@@ -99,7 +103,7 @@ async function createOrder(item, quantity) {
       id: mockNextId++,
       item,
       quantity,
-      provider: mockProvider,
+      provider: MOCK_PROVIDER,
       created_at: new Date().toISOString(),
     };
     mockOrders.push(order);
