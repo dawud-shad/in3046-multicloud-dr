@@ -6,21 +6,17 @@ from API.Database import Database
 @pytest.fixture
 def database():
     _database = Database("aws", 
-    "postgresql://neondb_owner:c-3.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+    "postgresql://dummy",
     "v1.1",
     "eu-west-2")
 
-    Database.status = "idle"
-    Database.db = False
-    Database.uptime = 0.0
-
-    yield _database
+    return _database
 
 def test_get_health_disconnected(database):
-    assert database.getHealth() == {"status": "idle", 
+    assert database.getHealth() == {"status": "unhealthy", 
                   "provider": "aws", 
-                  "db": "Disconnected", 
-                  "timestamp": str(datetime.datetime.now().date()) + " " + str(datetime.datetime.now().time())[:-3]}
+                  "db": "disconnected", 
+                  "timestamp": str(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))}
 
 def test_get_health_connected(database, mocker):
 
@@ -30,10 +26,10 @@ def test_get_health_connected(database, mocker):
 
     database.executeQuery("SELECT 1")
     
-    assert database.getHealth() == {"status": "Ok", 
+    assert database.getHealth() == {"status": "ok", 
                   "provider": "aws", 
-                  "db": "Connected", 
-                  "timestamp": str(datetime.datetime.now().date()) + " " + str(datetime.datetime.now().time())[:-3]}
+                  "db": "connected", 
+                  "timestamp": str(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))}
 
     mock_cursor.execute.assert_called_once_with(
             "SELECT 1", {}
@@ -104,13 +100,13 @@ def test_get_info_connected(database, mocker):
     mock_cursor.fetchall.return_value = [(datetime.timedelta(seconds=20),)]
 
     assert database.getInfo() == {
-        "status": "Ok", 
+        "status": "ok", 
         "provider": "aws", 
         "region": "eu-west-2", 
-        "db": "Connected", 
+        "db": "connected", 
         "version": "v1.1", 
         "uptime_seconds": 20, 
-        "timestamp": str(datetime.datetime.now().date()) + " " + str(datetime.datetime.now().time())[:-3]
+        "timestamp": str(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))
         }
 
 def test_get_info_disconnected(database, mocker):
@@ -118,13 +114,13 @@ def test_get_info_disconnected(database, mocker):
     mocker.patch("API.Database.Database.getUptime")
 
     assert database.getInfo() == {
-            "status": "idle", 
+            "status": "unhealthy", 
             "provider": "aws", 
             "region": "eu-west-2", 
-            "db": "Disconnected", 
+            "db": "disconnected", 
             "version": "v1.1", 
             "uptime_seconds": 0, 
-            "timestamp": str(datetime.datetime.now().date()) + " " + str(datetime.datetime.now().time())[:-3]
+            "timestamp": str(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))
             }
 
 
