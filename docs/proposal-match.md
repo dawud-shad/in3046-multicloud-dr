@@ -18,7 +18,7 @@ Status: **Done** · **In progress** · **Not started** · **Changed** (built dif
 | Route 53 health checks polling a `/health` endpoint (4.2, 4.4) | In progress | `docs/api-contract.md` defines `/health` | |
 | Weighted DNS routing across both providers (4.4) | Not started | | |
 | Failover triggers automatically after consecutive failed checks (4.4) | Not started | | |
-| Cloud DNS for DNS and failover on Google Cloud (4.2) | Not started | | To confirm: Route 53 may act as the only DNS |
+| Cloud DNS for DNS and failover on Google Cloud (4.2) | Changed | |Route 53 acts as the sole authoritative DNS; Cloud DNS removed to avoid split authority. Weighted routing and health checks are provided by Route 53 alone |
 | Container registries: ECR and Artifact Registry (4.2) | Not started | | |
 | Monitoring: CloudWatch and Cloud Monitoring (4.2) | Not started | | |
 | Terraform, one root module per provider (4.3, 4.5) | In progress | `infra/terraform/{aws,gcp}/` laid out | |
