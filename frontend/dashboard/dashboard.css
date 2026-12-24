@@ -20,3 +20,63 @@ th {
 .aws  { color: #e47911; }
 .gcp  { color: #1a73e8; }
 .down { color: #c5221f; }
+
+/* ---- Orders section ---- */
+#orders-section {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid #ddd;
+}
+
+#order-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+#order-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #555;
+}
+
+#order-form input,
+#order-form button {
+  font: inherit;
+  padding: 6px 10px;
+}
+
+#item     { width: 16rem; }
+#quantity { width: 6rem; }
+
+#order-form button {
+  cursor: pointer;
+}
+
+#order-form button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.message       { min-height: 1.5em; }
+.message.ok    { color: #188038; }
+.message.error { color: #c5221f; }
+
+#orders {
+  border-collapse: collapse;
+  min-width: 32rem;
+}
+
+#orders th,
+#orders td {
+  padding: 6px 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+.muted {
+  color: #555;
+  font-size: 0.9rem;
+}

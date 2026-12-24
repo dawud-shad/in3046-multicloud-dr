@@ -10,15 +10,48 @@
 <body>
   <h1>Multi-Cloud Status Dashboard</h1>
 
-  <p>Active provider:</p>
-  <div id="provider">checking…</div>
+  <!-- Status: which cloud is serving traffic (GET /info) -->
+  <section id="status">
+    <p>Active provider:</p>
+    <div id="provider">checking…</div>
 
-  <table>
-    <tr><th>Region</th><td id="region">–</td></tr>
-    <tr><th>Database</th><td id="db">–</td></tr>
-    <tr><th>Version</th><td id="version">–</td></tr>
-    <tr><th>Response time</th><td id="latency">–</td></tr>
-    <tr><th>Last checked</th><td id="time">–</td></tr>
-  </table>
+    <table>
+      <tr><th>Region</th><td id="region">–</td></tr>
+      <tr><th>Database</th><td id="db">–</td></tr>
+      <tr><th>Version</th><td id="version">–</td></tr>
+      <tr><th>Response time</th><td id="latency">–</td></tr>
+      <tr><th>Last checked</th><td id="time">–</td></tr>
+    </table>
+  </section>
+
+  <!-- Orders: demo app (POST /orders and GET /orders) -->
+  <section id="orders-section">
+    <h2>Orders</h2>
+
+    <form id="order-form">
+      <label>
+        Item
+        <input id="item" name="item" type="text" required maxlength="100">
+      </label>
+      <label>
+        Quantity
+        <input id="quantity" name="quantity" type="number" required min="1" step="1" value="1">
+      </label>
+      <button id="place-order" type="submit">Place order</button>
+    </form>
+
+    <p id="order-message" class="message" role="status"></p>
+
+    <table id="orders">
+      <thead>
+        <tr><th>#</th><th>Item</th><th>Quantity</th><th>Served by</th><th>Time</th></tr>
+      </thead>
+      <tbody id="orders-body">
+        <tr><td colspan="5">No orders yet</td></tr>
+      </tbody>
+    </table>
+
+    <p class="muted">Orders last refreshed: <span id="orders-time">–</span></p>
+  </section>
 </body>
 </html>
