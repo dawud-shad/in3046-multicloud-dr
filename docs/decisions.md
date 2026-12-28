@@ -60,9 +60,18 @@ it per deployment; the backend reads it at startup and reports it in /info.
 **Rejected:** Querying cloud metadata services per provider, and hardcoding.
 **Reasons:** One code path for both clouds; visible in Terraform config; testable.
 
-
 ## API contract v1.2 2026-12-22
 **Chosen:** Added POST /orders and GET /orders with a single orders table.
 **Reasons:** Demonstrates cross-provider replication of application data,
 not just traffic failover. Keeps the front end extension inside the proposal's
 dashboard scope.
+
+## Cloud DNS decision 2026-12-24
+**Chosen:** Amazon Route 53 is the sole authoritative DNS for the project.
+Cloud DNS is removed from the architecture.
+**Rejected:** Running Route 53 and Cloud DNS as dual DNS providers.
+**Reasons:** Route 53 already provides weighted routing and health checks,
+which are the failover mechanism. A second DNS layer duplicates both,
+introduces split authority, and adds debugging complexity during failover
+for no benefit.
+**Impact:** Proposal Section 4.2 table updated in the proposal-match log as a change.
