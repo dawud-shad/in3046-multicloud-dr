@@ -1,13 +1,11 @@
-# GitHub Actions OIDC provider
+# GitHub Actions OIDC provider.
 # Lets GitHub Actions obtain short-lived AWS credentials by presenting a signed token, instead of long-lived access keys.
-
 resource "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 
   client_id_list = ["sts.amazonaws.com"]
 
-  # thumbprint_list intentionally omitted: AWS validates the OIDC provider
-  # via the token issuer, and a wrong thumbprint silently breaks trust.
+  # thumbprint_list intentionally omitted: AWS validates the OIDC provider via the token issuer, and a wrong thumbprint silently breaks trust.
 }
 
 # Deployment role assumed by GitHub Actions.
@@ -41,9 +39,16 @@ resource "aws_iam_role_policy" "github_actions_deploy" {
     Version = "2012-10-17"
     Statement = [
       {
+        # GetAuthorizationToken does not support resource-level permissions,
+        # so it must be its own statement with Resource = "*". It only
+        # returns a temporary registry token; it grants no data access.
+        Effect   = "Allow"
+        Action   = "ecr:GetAuthorizationToken"
+        Resource = "*"
+      },
+      {
         Effect = "Allow"
         Action = [
-          "ecr:GetAuthorizationToken",
           "ecr:BatchCheckLayerAvailability",
           "ecr:PutImage",
           "ecr:InitiateLayerUpload",
@@ -63,6 +68,19 @@ resource "aws_iam_role_policy" "github_actions_deploy" {
           "ecs:ListTaskDefinitions"
         ]
         Resource = "*"
+      },
+      {
+        # Required for RegisterTaskDefinition: Fargate must be allowed to
+        # assume the task execution and task roles. Scoped to ECS tasks
+        # only via the PassedToService condition.
+        Effect    = "Allow"
+        Action    = "iam:PassRole"
+        Resource  = "*"
+        Condition = {
+          StringEquals = {
+            "iam:PassedToService" = "ecs-tasks.amazonaws.com"
+          }
+        }
       }
     ]
   })
