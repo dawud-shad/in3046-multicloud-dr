@@ -67,3 +67,4 @@ Do not apply the ECR repository until the backend image exists to push into it.
 - No credentials, account IDs or .tfvars files are committed. Cloud access comes from GitHub Actions secrets / your local AWS profile.
 - .terraform.lock.hcl is tracked so everyone resolves the same provider versions. Each root module (aws/ and aws/bootstrap/) has its own.
 - .terraform/ directories are local caches and are never committed.
+- The role ARN goes into the GitHub Actions secret `AWS_DEPLOY_ROLE_ARN`.
