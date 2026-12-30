@@ -1,7 +1,9 @@
 from enum import Enum
 from fastapi import FastAPI, Response, status
 from pydantic_settings import BaseSettings
+from pydantic import BaseModel
 from API.Database import Database
+from API.OrderTable import OrderTable
 
 # FastAPI object
 app = FastAPI()
@@ -21,11 +23,19 @@ class Settings(BaseSettings):
     app_version:str
     region:str
 
+
+class Order(BaseModel):
+    item: str
+    quantity: int
+
 # Settings object
 settings = Settings()
 
 # Database object
-database = Database(settings.provider, settings.database_url, settings.app_version, settings.region)
+database = Database(settings.provider.value, settings.database_url, settings.app_version, settings.region)
+
+# OrderTable object to manage the orders table
+orderTable = OrderTable(settings.database_url, settings.provider.value)
 
 # Endpoint: GET("/health") - returns the health stats of the database 
 #                            as defined in the api-contract.md.
@@ -49,9 +59,15 @@ async def infoEndpoint(response: Response):
 
 # Endpoint: POST("/orders") - 
 @app.post("/orders", status_code=201)
-async def infoEndpoint(response: Response):
+async def postOrderEndpoint(response: Response, order: Order):
 
     if not(database.checkConnection()):
-        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+            response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     
-    return database.getInfo()
+    elif (order.item == "" or len(order.item) > 100 or order.quantity <= 0):
+        response.status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+        
+    else:
+        return orderTable.addOrder(order.item, order.quantity)
+
+    return 

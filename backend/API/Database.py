@@ -63,7 +63,7 @@ class Database:
     # @sqlQuery : String - the SQL query to be executed
     # @**parameters (optional) : dict - parameters to be passed to the query to replace placeholders
     # return - the query results or None if problems encounered           
-    def executeQuery(self, sqlQuery, **parameters):
+    def executeQuery(self, returnExpected, sqlQuery, *parameters):
         try:
             with psycopg.connect(self.database_url) as connection:
                 with connection.cursor() as cursor:
@@ -71,23 +71,29 @@ class Database:
                     self.db = True
                     self.status = "ok"
 
-                    if parameters != None:
-                        cursor.execute(sqlQuery, parameters)
+                    if len(parameters) != 0:
+                        cursor.execute(sqlQuery, parameters, prepare=True)
+
                     else:
-                        cursor.execute(sqlQuery, {})
-                
-                    return cursor.fetchall()
+                        cursor.execute(sqlQuery)
+
+                    connection.commit()
+
+                    if returnExpected:
+                        return cursor.fetchall()
+                    else:
+                        return True
 
         #if error connecting to the database                
         except psycopg.OperationalError:
             print("Error : failed connection to the database")
             self.db = False
             self.status = "unhealthy"
-            return None
+            return False
 
         except psycopg.Error as e:
             print(f"Error : {e.diag.message_primary}")
-            return None
+            return False
         
         
     # Purpose - get the time since the database was started, prepares a SQL query and executes it using
@@ -101,9 +107,9 @@ class Database:
                 ) as uptime;
                 """
 
-        retreivedUptime = self.executeQuery(sqlQuery)
+        retreivedUptime = self.executeQuery(True, sqlQuery)
 
-        if retreivedUptime != None:
+        if retreivedUptime != False:
             self.uptime = int(retreivedUptime[0][0].total_seconds())
         else:
             self.uptime = 0
@@ -112,8 +118,19 @@ class Database:
     # Purpose - check if the database is connected and responsive. 
     #           Updates the db and status static attributes
     def checkConnection(self):
-        return self.executeQuery("SELECT 1") == [(1,)]
-            
+        return self.executeQuery(True, "SELECT 1") == [(1,)]
+
+    # # Purpose - create a row entry in the orders table.
+    # # return - boolean value showing the status of the query execution.
+    # def addOrder(self, _item: str, _quantity: int):
+
+    #     preparedQuery = """
+    #         INSERT INTO orders(item, quantity, provider)
+    #         VALUES (%s, %s, %s)
+    #     """
+
+    #     return self.executeQuery(False, preparedQuery, _item, _quantity, self.provider)
+        
 
 
             
