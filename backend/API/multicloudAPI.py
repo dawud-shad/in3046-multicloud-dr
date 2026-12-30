@@ -45,3 +45,13 @@ async def infoEndpoint(response: Response):
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     
     return database.getInfo()
+
+
+# Endpoint: POST("/orders") - 
+@app.post("/orders", status_code=201)
+async def infoEndpoint(response: Response):
+
+    if not(database.checkConnection()):
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    
+    return database.getInfo()
