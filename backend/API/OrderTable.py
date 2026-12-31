@@ -12,30 +12,38 @@ class OrderTable(Database):
         self.database_url = _database_url
         self.provider = _provider
 
-    # Purpose - create a row entry in the orders table.
+    # Purpose - create a row entry in the orders table, 
+    #           the validation checks are done here to protect any erroneous data insertion into the table.
     # @_item : String - the name of the item
     # @_quantity : Integer - the quantity of the item in the order
-    # return - boolean value showing the status of the query execution.
+    # return - the successfully inserted row (json) or an error.
     def addOrder(self, _itemName: str, _quantity: int):
 
-        preparedQuery = """
-            INSERT INTO orders(item, quantity, provider)
-            VALUES (%s, %s, %s)
-            RETURNING *
-        """
+        print(_itemName)
 
-        returnedValue = self.executeQuery(True, preparedQuery, _itemName, _quantity, self.provider)
+        if not(_itemName == "" or len(_itemName) > 100 or _quantity <= 0):
+            preparedQuery = """
+                INSERT INTO orders(item, quantity, provider)
+                VALUES (%s, %s, %s)
+                RETURNING *
+            """
+            returnedValue = self.executeQuery(True, preparedQuery, _itemName, _quantity, self.provider)
 
-        if returnedValue[0] != False:
-            return self.formatOrdersToJson(returnedValue)
+        else:
+
+            returnedValue = False
+
+        if returnedValue != False:
+            return self.formatOrdersToJsonContent(returnedValue)
         else:
             return {"queryExecutionError":"Not executed (problem inserting data)"}
 
 
-    # Purpose - formats the retreived rows from the orders table into json format for transfer
-    # @result : Tuple - the retreived rows from the orders table
+
+    # Purpose - formats the retrieved rows from the orders table into json format for transfer
+    # @result : List - the retrieved rows from the orders table
     # return - json formatted data
-    def formatOrdersToJson(self, result: tuple):
+    def formatOrdersToJsonContent(self, result: list):
 
         if (len(result) > 1):
 
@@ -68,8 +76,8 @@ class OrderTable(Database):
 
         returnedValue = self.executeQuery(True, preparedQuery)
 
-        if returnedValue[0] != False:
-            return self.formatOrdersToJson(returnedValue)
+        if returnedValue != False:
+            return self.formatOrdersToJsonContent(returnedValue)
         else:
             return {"queryExecutionStatus":"Not executed (problem retrieving data)"}
         
