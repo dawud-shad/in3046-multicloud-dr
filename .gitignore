@@ -11,6 +11,7 @@ service-account*.json
 kubeconfig*
 .aws/
 .gcloud/
+infra/terraform/aws/backend.config
 
 # Terraform
 **/.terraform/*
