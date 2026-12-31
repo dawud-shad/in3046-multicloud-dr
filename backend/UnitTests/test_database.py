@@ -14,7 +14,7 @@ def database():
     return _database
 
 # Test 1 : test the getHealth() method when the database is offline and unavailable.
-#          -database connection mocked-
+#          -database connection failure mocked-
 #          response tested.
 def test_get_health_disconnected(database, mocker):
 
@@ -50,7 +50,7 @@ def test_get_health_connected(database, mocker):
         )
     
 # Test 3 : test the executeQuery() method when the database is offline and unavailable.
-#          -database connection mocked-
+#          -database connection failure mocked-
 #          response tested.
 def test_execute_query_failed_connection(database, mocker):
 
@@ -58,7 +58,7 @@ def test_execute_query_failed_connection(database, mocker):
     mock_connection_failed = mocker.patch("API.Database.psycopg.connect", side_effect= psycopg.OperationalError)
     assert database.executeQuery(True, "SELECT 1") == False
 
-# Test 4 : test the executeQuery() method when the database is connected and running.
+# Test 4 : test the executeQuery() method when the database is connected and responding.
 #          -database connection mocked-
 #          response tested.
 def test_execute_query_successful_connection(database, mocker):
@@ -115,7 +115,7 @@ def test_get_uptime(database, mocker):
     database.getUptime()
     assert database.uptime == 0
 
-# Test 7 : test the checkConnection() method behaviour when the database is online
+# Test 7 : test the checkConnection() method behaviour when the database is connected and responding
 #          -executeQuery() method mocked-
 #          response tested.
 def test_check_connection_successful(database, mocker):
@@ -128,8 +128,8 @@ def test_check_connection_successful(database, mocker):
 
     assert database.checkConnection()
 
-# Test 8 : test the checkConnection() method behaviour when the database is offline
-#          -database connection mocked-
+# Test 8 : test the checkConnection() method behaviour when the database is offline and unavailable
+#          -database connection failure mocked-
 #          response tested.
 def test_check_connection_failure(database, mocker):
 
@@ -138,7 +138,7 @@ def test_check_connection_failure(database, mocker):
     
     assert not(database.checkConnection())
 
-# Test 9 : test the getInfo() method behaviour when the database is online and connected to
+# Test 9 : test the getInfo() method behaviour when the database is connected and responding
 #          -database connection mocked-
 #          response tested.
 def test_get_info_connected(database, mocker):
@@ -159,7 +159,7 @@ def test_get_info_connected(database, mocker):
         }
 
 # Test 10 : test the getInfo() method behaviour when the database is offline and unavailable
-#          -getUptime() method and database connection mocked-
+#          -getUptime() method and database connection failure mocked-
 #          response tested.
 def test_get_info_disconnected(database, mocker):
 

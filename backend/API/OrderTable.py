@@ -19,8 +19,6 @@ class OrderTable(Database):
     # return - the successfully inserted row (json) or an error.
     def addOrder(self, _itemName: str, _quantity: int):
 
-        print(_itemName)
-
         if not(_itemName == "" or len(_itemName) > 100 or _quantity <= 0):
             preparedQuery = """
                 INSERT INTO orders(item, quantity, provider)
@@ -30,7 +28,6 @@ class OrderTable(Database):
             returnedValue = self.executeQuery(True, preparedQuery, _itemName, _quantity, self.provider)
 
         else:
-
             returnedValue = False
 
         if returnedValue != False:
@@ -69,10 +66,10 @@ class OrderTable(Database):
     def getOrders(self):
 
         preparedQuery = """
-                    SELECT * FROM orders
-                    ORDER BY "orderId" DESC
-                    LIMIT 100;
-                """
+                        SELECT * FROM orders
+                        ORDER BY "orderId" DESC
+                        LIMIT 100;
+                        """
 
         returnedValue = self.executeQuery(True, preparedQuery)
 

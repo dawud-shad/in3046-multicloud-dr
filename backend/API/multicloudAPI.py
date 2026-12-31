@@ -76,6 +76,7 @@ async def postOrderEndpoint(response: Response, order: Order):
         error = "Item or quantity provided is invalid"
         
     else:
+
         return orderTable.addOrder(order.item, order.quantity)
 
     return {"queryExecutionError" : error}
@@ -85,4 +86,8 @@ async def postOrderEndpoint(response: Response, order: Order):
 @app.get("/orders", status_code=200)
 async def getOrdersEndpoint(response: Response):
 
-    return orderTable.getOrders()
+    if not(database.checkConnection()):
+            response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+            return {"queryExecutionError" : "Database offline"}
+    else:
+        return orderTable.getOrders()

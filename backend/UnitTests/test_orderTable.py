@@ -9,9 +9,9 @@ def orderTable():
     return OrderTable("postgresql://dummy","aws")
 
 # Test 1 : test the addOrder() method when the database is offline and unavailable.
-#          -database connection mocked-
+#          -database connection failure mocked-
 #          returned dict tested.
-def test_addOrder_disconnected(mocker, orderTable):
+def test_add_order_disconnected(mocker, orderTable):
 
     #mock a failed database connection
     mock_connection_failed = mocker.patch("API.Database.psycopg.connect", side_effect= psycopg.OperationalError)
@@ -22,7 +22,7 @@ def test_addOrder_disconnected(mocker, orderTable):
 # Test 2 : test the addOrder() method when the database is connected and responding.
 #          -database connection mocked-
 #          returned dict tested.
-def test_addOrder_connected(mocker, orderTable):
+def test_add_order_connected(mocker, orderTable):
 
     #mock a succesful database connection
     mock_connection_passed = mocker.patch("API.Database.psycopg.connect")
@@ -35,9 +35,21 @@ def test_addOrder_connected(mocker, orderTable):
                                                         "quantity": 20, "provider": "aws", 
                                                         "created_at": str(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))}
 
+    mock_cursor.execute.assert_called_with(
+        """
+                INSERT INTO orders(item, quantity, provider)
+                VALUES (%s, %s, %s)
+                RETURNING *
+            """,
+
+        ("sampleItem1", 20, orderTable.provider),
+        prepare= True
+    )
+
     # invalid values
     assert orderTable.addOrder("s"*101, 1) == {"queryExecutionError":"Not executed (problem inserting data)"}
     assert orderTable.addOrder("sampleItem1", -1) == {"queryExecutionError":"Not executed (problem inserting data)"}
+    assert orderTable.addOrder("", 20) == {"queryExecutionError":"Not executed (problem inserting data)"}
 
     # edge values
     assert orderTable.addOrder("s"*100, 20) == {"id": 142, "item": "sampleItem1", 
@@ -46,9 +58,20 @@ def test_addOrder_connected(mocker, orderTable):
     assert orderTable.addOrder("sampleItem1", 0) == {"queryExecutionError":"Not executed (problem inserting data)"}
 
 
+    mock_cursor.execute.assert_called_with(
+        """
+                INSERT INTO orders(item, quantity, provider)
+                VALUES (%s, %s, %s)
+                RETURNING *
+            """,
+            ("s"*100, 20, orderTable.provider),
+            prepare= True
+        )
+
+
 # Test 3 : test the formatOrdersToJsonContent() through single row and multiple rows as parameters
 #          returned dict/ list of dicts tested.
-def test_formatOrdersToJsonContent(orderTable):
+def test_format_orders_to_json_content(orderTable):
 
     # single row
     result1 = [(142, "sampleItem1", 20, "aws", str(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")))]
@@ -82,9 +105,9 @@ def test_formatOrdersToJsonContent(orderTable):
                                                         ]
 
 # Test 4 : test the getOrders() method when the database is offline and unavailable.
-#          -database connection mocked-
+#          -database connection failure mocked-
 #          returned dict tested.
-def test_getOrders_disconnected(mocker, orderTable):
+def test_format_orders_to_json_content(mocker, orderTable):
     #mock a failed database connection
     mock_connection_failed = mocker.patch("API.Database.psycopg.connect", side_effect= psycopg.OperationalError)
 
@@ -93,7 +116,7 @@ def test_getOrders_disconnected(mocker, orderTable):
 # Test 5 : test the getOrders() method when the database is connected and responding.
 #          -database connection and multiple row data retrievation mocked-
 #          returned dict tested.
-def test_getOrders_connected(mocker, orderTable):
+def test_get_orders_connected(mocker, orderTable):
 
     # multiple rows to mock the 100 rows that will be actually retrieved from the database
     result2 = [(142, "sampleItem1", 20, "aws", str(datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"))),
@@ -123,5 +146,14 @@ def test_getOrders_connected(mocker, orderTable):
                                         "quantity": result2[3][2], "provider": result2[3][3], 
                                         "created_at": result2[3][4]}
                                         ]
+    
+    mock_cursor.execute.assert_called_once_with(
+        """
+                        SELECT * FROM orders
+                        ORDER BY "orderId" DESC
+                        LIMIT 100;
+                        """
+    )
+    
 
 
