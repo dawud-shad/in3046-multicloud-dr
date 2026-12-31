@@ -3,7 +3,6 @@ import psycopg
 
 # Database class which will hold properties of the database and connect to it using 
 # psycopg database adapter. 
-# Class will only have one instance (Singleton)
 
 class Database:
 

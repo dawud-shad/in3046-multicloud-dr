@@ -39,6 +39,7 @@ orderTable = OrderTable(settings.database_url, settings.provider.value)
 
 # Endpoint: GET("/health") - returns the health stats of the database 
 #                            as defined in the api-contract.md.
+# return - the health of the database formatted as json
 @app.get("/health", status_code=200)
 async def healthEndpoint(response: Response):
 
@@ -48,6 +49,7 @@ async def healthEndpoint(response: Response):
 
 # Endpoint: GET("/info") - returns the info stats of the database 
 #                          as defined in the api-contract.md.
+# return - the info of the database formatted as json
 @app.get("/info", status_code=200)
 async def infoEndpoint(response: Response):
 
@@ -57,17 +59,30 @@ async def infoEndpoint(response: Response):
     return database.getInfo()
 
 
-# Endpoint: POST("/orders") - 
+# Endpoint: POST("/orders") - inserts a new record in the orders table.
+#                           Uses the item and quantity provided when making the request.
+# return - the inserted row or json to provide information of the error encountered.
 @app.post("/orders", status_code=201)
 async def postOrderEndpoint(response: Response, order: Order):
 
+    error = ""
+    
     if not(database.checkConnection()):
-            response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        error = "Database offline"
     
     elif (order.item == "" or len(order.item) > 100 or order.quantity <= 0):
         response.status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+        error = "Item or quantity provided is invalid"
         
     else:
         return orderTable.addOrder(order.item, order.quantity)
 
-    return 
+    return {"queryExecutionError" : error}
+
+# Endpoint: GET("/orders") - retreives the most recent 100 orders.
+# return - the recent 100 orders formatted as json
+@app.get("/orders", status_code=200)
+async def getOrdersEndpoint(response: Response):
+
+    return orderTable.getOrders()
