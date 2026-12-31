@@ -1,0 +1,14 @@
+Requests logged:     401 (23:02:30 to 23:03:10 UTC)
+Serving at start:    aws
+Fault at:            23:02:40.505  (first failed request; pass --fault-at for the exact time)
+First failure:       23:02:40.505
+Failed requests:     76 (last at 23:02:48.005)
+Recovered at:        23:02:48.105  served by gcp
+Recovery time (RTO): 7.60 s
+Failover:            aws -> gcp
+Throughput before:   10.1 successful requests/s
+Throughput during:   0.0 successful requests/s
+Throughput drop:     100.0% during the outage
+Latency before:      median 1 ms, p95 1 ms (104 requests)
+Recovery latency:    median 1 ms, p95 2 ms (221 requests) (first 30 s after recovery)
+Per-second data:     docs/evidence/2026-12-27-failover-rehearsal/results.per-second.csv
