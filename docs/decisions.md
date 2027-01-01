@@ -82,3 +82,12 @@ which are the failover mechanism. A second DNS layer duplicates both,
 introduces split authority, and adds debugging complexity during failover
 for no benefit.
 **Impact:** Proposal Section 4.2 table updated in the proposal-match log as a change.
+
+## ECR repository management 2026-12-29
+**Chosen:** ECR repository created manually in the console and excluded from
+Terraform, because the terraform-local IAM user is denied ecr:CreateRepository
+and ecr:DescribeRepositories by the project's SCP (same restriction as S3
+and DynamoDB).
+**Reasons:** Terraform retains management of IAM/OIDC resources, which are
+permitted. Data-plane services are console-managed with Terraform code kept
+as documentation of the intended architecture.

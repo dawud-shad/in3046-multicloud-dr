@@ -15,3 +15,8 @@ variable "environment" {
   type        = string
   default     = "coursework"
 }
+
+variable "account_id" {
+  description = "AWS account ID, used to construct resource ARNs without API lookups"
+  type        = string
+}

@@ -56,7 +56,7 @@ resource "aws_iam_role_policy" "github_actions_deploy" {
           "ecr:CompleteLayerUpload",
           "ecr:PutImageTagMutability"
         ]
-        Resource = aws_ecr_repository.backend.arn
+        Resource = local.ecr_repository_arn
       },
       {
         Effect = "Allow"
